@@ -653,6 +653,9 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     return 0;
   }
   if (options.undo) return undoCodex(options);
+  if (command === 'setup-all') {
+    return runSetupAll(options);
+  }
   if (command.startsWith('setup-')) {
     await setup(command, options);
     if (command === 'setup-claude') process.stderr.write(CLAUDE_ROUTING_NOTE);
@@ -715,4 +718,23 @@ if (isDirectExecution()) {
       },
     );
   }
+}
+
+async function runSetupAll(options: CliOptions): Promise<number> {
+  const apiKey = options.apiKey || (await promptForKey(false));
+  const url = options.url || "http://localhost:3001";
+  const results: { tool: string; success: boolean; notes: string[] }[] = [];
+  for (const tool of tools) {
+    if (tool.id === 'all') continue;
+    try {
+      await setup(tool.command, { ...options, apiKey, url });
+      results.push({ tool: tool.id, success: true, notes: [] });
+    } catch (e: any) {
+      results.push({ tool: tool.id, success: false, notes: [e.message || String(e)] });
+    }
+  }
+  for (const res of results) {
+    process.stdout.write(`${res.tool}: ${res.success ? "OK" : "FAIL"}${res.notes.length ? " (" + res.notes.join("; ") + ")" : ""}\n`);
+  }
+  return results.every(r => r.success) ? 0 : 1;
 }

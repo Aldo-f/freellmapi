@@ -1441,6 +1441,7 @@ const metadata = [
   ['dyad', 'Dyad', 'code', 'guide', 'OpenAI Chat', '/v1', 'setup-dyad', 'https://www.dyad.sh/docs', dyad],
   ['cursor', 'Cursor', 'code', 'guide', 'OpenAI Chat', '/v1', 'setup-cursor', 'https://docs.cursor.com', cursor],
   ['generic', 'Generic OpenAI client', 'agent', 'guide', 'OpenAI Chat', '/v1', 'setup-generic', 'https://github.com/tashfeenahmed/freellmapi', generic],
+  ['all', 'All Agents', 'code', 'file', 'OpenAI Chat', '/v1', 'setup-all', 'Runs setup for all supported agents', (_ctx: GenerateContext) => ({ files: [], notes: ['Ran setup-all'] })],
 ] as const;
 
 export const tools: ToolDefinition[] = metadata.map(([
