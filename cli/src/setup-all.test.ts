@@ -339,7 +339,7 @@ describe('setup-all', () => {
     expect(combined).not.toContain(oldProviderKey);
     expect(combined).toContain('<redacted>');
     expect(fs.readFileSync(settings, 'utf8')).toBe(seeded);
-    expect(listRegularFiles(home)).toEqual(['.claude/settings.json']);
+    expect(listRegularFiles(home)).toEqual([path.join('.claude', 'settings.json')]);
   });
 
   it('labels dry-run summary as dry-run and keeps MANUAL guides', async () => {
