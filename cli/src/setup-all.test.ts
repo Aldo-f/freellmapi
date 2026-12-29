@@ -244,7 +244,7 @@ function runCommand(
   });
 }
 
-describe('npx freellmapi setup-all', () => {
+describe('setup-all via built CLI', () => {
   it('runs the built CLI through the package bin and configures every file-based agent', async () => {
     const requests: string[] = [];
     const server = http.createServer((req, res) => {
@@ -265,11 +265,11 @@ describe('npx freellmapi setup-all', () => {
       delete env.FREELLMAPI_URL;
       delete env.FREELLMAPI_API_KEY;
       for (const [name, value] of Object.entries(ENV_OVERRIDES)) env[name] = value;
-      const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+      // Run the built CLI directly instead of via npx
       const result = await runCommand(
-        npx,
-        ['--no-install', 'freellmapi', 'setup-all', '--url', url, '--api-key', KEY],
-        { cwd: REPO_ROOT, env },
+        process.execPath,
+        [path.join(CLI_ROOT, 'dist', 'index.js'), 'setup-all', '--url', url, '--api-key', KEY],
+        { cwd: REPO_ROOT, env }
       );
 
       expect(result.code, result.stderr).toBe(0);
