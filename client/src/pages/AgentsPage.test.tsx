@@ -44,20 +44,20 @@ async function mount() {
   await settle()
 }
 
-it('renders the quickstart section with setup-all and setup-claude commands', async () => {
+it('renders the quickstart section with setup-all command only', async () => {
   await mount()
-  // The quickstart section should contain the setup-all command first
-  expect(container.textContent).toContain('npx freellmapi setup-all --url')
-  // And the setup-claude command should still be present
-  expect(container.textContent).toContain('npx freellmapi setup-claude --url')
-  // The setup-all command should appear before setup-claude
-  const setupAllIndex = container.textContent.indexOf('npx freellmapi setup-all --url')
-  const setupClaudeIndex = container.textContent.indexOf('npx freellmapi setup-claude --url')
-  expect(setupAllIndex).toBeLessThan(setupClaudeIndex)
+  const section = container.querySelector('section')
+  expect(section).not.toBeNull()
+  const text = section!.textContent ?? ''
+  expect(text).toContain('npx freellmapi setup-all --url')
+  expect(text).not.toContain('setup-claude')
+  expect(text).not.toContain('Claude Code')
+  expect(text).toContain('Fastest path: configure every supported agent at once.')
 })
 
-it('renders the quickstart title and description', async () => {
+it('renders the quickstart title', async () => {
   await mount()
-  expect(container.textContent).toContain('Quick start')
-  expect(container.textContent).toContain('Configures every supported agent at once')
+  const section = container.querySelector('section')
+  expect(section).not.toBeNull()
+  expect(section!.textContent).toContain('Quick start')
 })

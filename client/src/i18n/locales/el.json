@@ -1371,7 +1371,7 @@
       "zero": "Ένας τοπικός πράκτορας προγραμματισμού τερματικού με μόνιμες συνεδρίες, δικαιώματα και κάθε πάροχο συμβατό με OpenAI.",
       "dyad": "Εφαρμογή ανοιχτού κώδικα για τη δημιουργία εφαρμογών στην επιφάνεια εργασίας· προσθέστε αυτή την πύλη ως προσαρμοσμένο πάροχο με τη διεύθυνση /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

@@ -1371,7 +1371,7 @@
       "zero": "Onye ọrụ koodu terminal mpaghara nwere nnọkọ na-adịgide adịgide, ikike, na onye na-enye ọrụ ọ bụla kwekọrọ na OpenAI.",
       "dyad": "Ihe nrụpụta ngwa desktọp nke mmeghe; tinye ọnụ ụzọ a dị ka onye na-enye ọrụ ahaziri ahazi na URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

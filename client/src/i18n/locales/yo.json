@@ -1371,7 +1371,7 @@
       "zero": "Aṣojú kíkọ kóòdù lórí terminal abẹ́lé pẹ̀lú ìgbà pípẹ́, àṣẹ, àti olùpèsè èyíkéyìí tó bá OpenAI mu.",
       "dyad": "Olùkọ́ ohun èlò kọ̀ǹpútà orí tábìlì oníṣe ṣíṣí; fi ẹnu ọ̀nà yìí kún un gẹ́gẹ́ bí olùpèsè àdáni pẹ̀lú URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

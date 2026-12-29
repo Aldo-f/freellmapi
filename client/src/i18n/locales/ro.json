@@ -1371,7 +1371,7 @@
       "zero": "Un agent local de programare în terminal cu sesiuni persistente, permisiuni și orice furnizor compatibil OpenAI.",
       "dyad": "Un constructor de aplicații desktop open source; adaugă acest gateway ca furnizor personalizat cu URL-ul /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

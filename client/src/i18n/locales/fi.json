@@ -1371,7 +1371,7 @@
       "zero": "Paikallinen päätteen koodausagentti pysyvillä istunnoilla, käyttöoikeuksilla ja tuella mille tahansa OpenAI-yhteensopivalle palveluntarjoajalle.",
       "dyad": "Avoimen lähdekoodin työpöytäsovellusten rakentaja; lisää tämä yhdyskäytävä mukautetuksi palveluntarjoajaksi /v1-osoitteella."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

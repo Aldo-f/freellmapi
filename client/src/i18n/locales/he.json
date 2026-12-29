@@ -1371,7 +1371,7 @@
       "zero": "סוכן קוד מקומי לטרמינל עם סשנים מתמשכים, הרשאות ותמיכה בכל ספק תואם OpenAI.",
       "dyad": "בונה אפליקציות שולחני בקוד פתוח; הוסיפו את השער הזה כספק מותאם אישית עם כתובת ה-/v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

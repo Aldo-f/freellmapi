@@ -1371,7 +1371,7 @@
       "zero": "Een lokale terminal-codeeragent met blijvende sessies, machtigingen en elke OpenAI-compatibele provider.",
       "dyad": "Een opensource-appbouwer voor de desktop; voeg deze gateway toe als aangepaste provider met de /v1-URL."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

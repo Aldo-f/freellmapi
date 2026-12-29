@@ -1371,7 +1371,7 @@
       "zero": "Wakilin rubuta lamba a tasha na gida mai dogayen zama, izini, da kowane mai bayar da sabis mai dacewa da OpenAI.",
       "dyad": "Mai gina manhajojin tebur na buɗaɗɗen tushe; ƙara wannan ƙofa a matsayin mai bayarwa na musamman da URL na /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

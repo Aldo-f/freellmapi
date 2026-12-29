@@ -1371,7 +1371,7 @@
       "zero": "ლოკალური ტერმინალის კოდირების აგენტი მდგრადი სესიებით, უფლებებით და OpenAI-სთან თავსებადი ნებისმიერი პროვაიდერის მხარდაჭერით.",
       "dyad": "ღია კოდის დესკტოპის აპების შემქმნელი; დაამატეთ ეს კარიბჭე მორგებულ პროვაიდერად /v1 მისამართით."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

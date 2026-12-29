@@ -1371,7 +1371,7 @@
       "zero": "ස්ථිර සැසි, අවසර සහ ඕනෑම OpenAI-අනුකූල සැපයුම්කරුවෙකු සමඟ ක්‍රියා කරන දේශීය ටර්මිනල් කේතීකරණ නියෝජිතයෙකි.",
       "dyad": "විවෘත මූලාශ්‍ර ඩෙස්ක්ටොප් යෙදුම් නිර්මාපකයකි; /v1 URL සමඟ මෙම ද්වාරය අභිරුචි සැපයුම්කරුවෙකු ලෙස එක් කරන්න."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

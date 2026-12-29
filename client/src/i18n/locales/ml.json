@@ -1371,7 +1371,7 @@
       "zero": "സ്ഥിരമായ സെഷനുകളും അനുമതികളും ഏതൊരു OpenAI-അനുയോജ്യ ദാതാവിനെയും പിന്തുണയ്ക്കുന്ന ലോക്കൽ ടെർമിനൽ കോഡിംഗ് ഏജന്റ്.",
       "dyad": "ഓപ്പൺ സോഴ്‌സ് ഡെസ്ക്ടോപ്പ് ആപ്പ് ബിൽഡർ; /v1 URL ഉപയോഗിച്ച് ഈ ഗേറ്റ്‌വേ ഒരു കസ്റ്റം പ്രൊവൈഡറായി ചേർക്കുക."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

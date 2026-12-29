@@ -1371,7 +1371,7 @@
       "zero": "เอเจนต์เขียนโค้ดบนเทอร์มินัลในเครื่องที่มีเซสชันถาวร การจัดการสิทธิ์ และรองรับผู้ให้บริการที่เข้ากันได้กับ OpenAI ทุกราย",
       "dyad": "เครื่องมือสร้างแอปบนเดสก์ท็อปแบบโอเพนซอร์ส เพิ่มเกตเวย์นี้เป็นผู้ให้บริการแบบกำหนดเองด้วย URL /v1"
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

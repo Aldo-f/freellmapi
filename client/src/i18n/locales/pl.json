@@ -1371,7 +1371,7 @@
       "zero": "Lokalny terminalowy agent programistyczny z trwałymi sesjami, uprawnieniami i obsługą dowolnego dostawcy zgodnego z OpenAI.",
       "dyad": "Otwartoźródłowy kreator aplikacji na komputer; dodaj tę bramę jako własnego dostawcę z adresem URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

@@ -1371,7 +1371,7 @@
       "zero": "Um agente de programação local para terminal com sessões duráveis, permissões e qualquer fornecedor compatível com OpenAI.",
       "dyad": "Um criador de aplicações para computador de código aberto; adicione este gateway como fornecedor personalizado com o URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

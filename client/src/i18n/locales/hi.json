@@ -1371,7 +1371,7 @@
       "zero": "एक स्थानीय टर्मिनल कोडिंग एजेंट जिसमें स्थायी सत्र, अनुमतियाँ और किसी भी OpenAI-संगत प्रदाता का समर्थन है।",
       "dyad": "ओपन-सोर्स डेस्कटॉप ऐप बिल्डर; /v1 URL के साथ इस गेटवे को कस्टम प्रोवाइडर के रूप में जोड़ें।"
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

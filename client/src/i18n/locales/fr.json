@@ -1371,7 +1371,7 @@
       "zero": "Un agent de code local dans le terminal avec sessions durables, gestion des permissions et tout fournisseur compatible OpenAI.",
       "dyad": "Un créateur d'applications de bureau open source ; ajoutez cette passerelle comme fournisseur personnalisé avec l'URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "Nouvelle version disponible",

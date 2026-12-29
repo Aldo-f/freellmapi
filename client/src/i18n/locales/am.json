@@ -1371,7 +1371,7 @@
       "zero": "ዘላቂ ክፍለ ጊዜዎች፣ ፈቃዶች እና ከOpenAI ጋር የሚስማማ ማንኛውም አቅራቢ ያለው የአካባቢ ተርሚናል ኮዲንግ ወኪል።",
       "dyad": "የክፍት ምንጭ የዴስክቶፕ መተግበሪያ ገንቢ፤ ይህን መግቢያ በ/v1 URL እንደ ብጁ አቅራቢ ያክሉ።"
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

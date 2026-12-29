@@ -1371,7 +1371,7 @@
       "zero": "Isang lokal na terminal coding agent na may matibay na session, mga pahintulot, at anumang provider na tugma sa OpenAI.",
       "dyad": "Isang open-source na app builder para sa desktop; idagdag ang gateway na ito bilang custom provider gamit ang /v1 URL."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

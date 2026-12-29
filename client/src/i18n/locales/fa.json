@@ -1371,7 +1371,7 @@
       "zero": "عامل کدنویسی محلی در ترمینال با جلسه‌های ماندگار، کنترل دسترسی و پشتیبانی از هر ارائه‌دهنده سازگار با OpenAI.",
       "dyad": "سازنده متن‌باز برنامه برای دسکتاپ؛ این دروازه را با نشانی /v1 به‌عنوان ارائه‌دهنده سفارشی اضافه کنید."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

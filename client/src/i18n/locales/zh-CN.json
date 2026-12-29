@@ -1371,7 +1371,7 @@
       "zero": "一款本地终端编程智能体，支持持久化会话、权限控制以及任意 OpenAI 兼容提供方。",
       "dyad": "开源的桌面应用构建工具；用 /v1 地址把本网关添加为自定义提供方。"
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "发现新版本",

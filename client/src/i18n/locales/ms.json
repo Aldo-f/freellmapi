@@ -1371,7 +1371,7 @@
       "zero": "Ejen pengekodan terminal tempatan dengan sesi kekal, kebenaran, dan mana-mana penyedia yang serasi dengan OpenAI.",
       "dyad": "Pembina aplikasi desktop sumber terbuka; tambah get laluan ini sebagai pembekal tersuai dengan URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

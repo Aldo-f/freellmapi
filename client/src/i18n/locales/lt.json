@@ -1371,7 +1371,7 @@
       "zero": "Vietinis terminalo programavimo agentas su išliekančiomis sesijomis, leidimais ir bet kurio su OpenAI suderinamo tiekėjo palaikymu.",
       "dyad": "Atvirojo kodo darbalaukio programų kūrimo įrankis; pridėkite šį tinklų sietuvą kaip pasirinktinį teikėją su /v1 URL."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

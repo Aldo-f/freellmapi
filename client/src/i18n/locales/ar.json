@@ -1371,7 +1371,7 @@
       "zero": "وكيل برمجة محلي للطرفية يدعم الجلسات الدائمة والأذونات وأي مزود متوافق مع OpenAI.",
       "dyad": "أداة مفتوحة المصدر لبناء التطبيقات على سطح المكتب؛ أضف هذه البوابة كمزود مخصص بعنوان /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

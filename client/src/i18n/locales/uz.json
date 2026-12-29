@@ -1371,7 +1371,7 @@
       "zero": "Barqaror sessiyalar, ruxsatlar va har qanday OpenAI-mos provayder bilan ishlaydigan mahalliy terminal kodlash agenti.",
       "dyad": "Ochiq manbali ish stoli ilova quruvchisi; bu shlyuzni /v1 URL bilan maxsus provayder sifatida qo'shing."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

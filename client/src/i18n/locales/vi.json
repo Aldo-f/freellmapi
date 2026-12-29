@@ -1371,7 +1371,7 @@
       "zero": "Tác tử lập trình trên terminal cục bộ với phiên bền vững, kiểm soát quyền và hỗ trợ mọi nhà cung cấp tương thích OpenAI.",
       "dyad": "Trình tạo ứng dụng máy tính mã nguồn mở; thêm cổng này làm nhà cung cấp tùy chỉnh với URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

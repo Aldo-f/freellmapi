@@ -923,7 +923,7 @@
       "zero": "Тұрақты сессиялары, рұқсаттары бар және кез келген OpenAI-үйлесімді провайдермен жұмыс істейтін жергілікті терминалдық бағдарламалау агенті.",
       "dyad": "Ашық бастапқы кодты жұмыс үстелі қолданбаларының конструкторы; бұл шлюзді /v1 URL-імен теңшелетін провайдер ретінде қосыңыз."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "analytics": {
     "title": "Аналитика",

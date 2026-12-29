@@ -1371,7 +1371,7 @@
       "zero": "Lokální terminálový agent pro programování s trvalými relacemi, oprávněními a podporou jakéhokoli poskytovatele kompatibilního s OpenAI.",
       "dyad": "Open-source desktopový nástroj pro tvorbu aplikací; přidejte tuto bránu jako vlastního poskytovatele s URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

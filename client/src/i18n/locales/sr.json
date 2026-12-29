@@ -1371,7 +1371,7 @@
       "zero": "Локални терминалски агент за програмирање са трајним сесијама, дозволама и подршком за било ког провајдера компатибилног са OpenAI.",
       "dyad": "Десктоп алат отвореног кода за прављење апликација; додајте овај мрежни пролаз као прилагођеног провајдера са URL-ом /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

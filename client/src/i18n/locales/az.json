@@ -1371,7 +1371,7 @@
       "zero": "Davamlı sessiyalar, icazələr və istənilən OpenAI uyğun provayderlə işləyən yerli terminal kodlaşdırma agenti.",
       "dyad": "Açıq mənbəli masaüstü tətbiq qurucusu; bu şlüzü /v1 URL ilə xüsusi provayder kimi əlavə edin."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

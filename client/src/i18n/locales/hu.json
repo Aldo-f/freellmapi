@@ -1371,7 +1371,7 @@
       "zero": "Helyi terminálos kódolóügynök tartós munkamenetekkel, jogosultságokkal és bármely OpenAI-kompatibilis szolgáltató támogatásával.",
       "dyad": "Nyílt forráskódú asztali alkalmazásépítő; add hozzá ezt az átjárót egyéni szolgáltatóként a /v1 URL-lel."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

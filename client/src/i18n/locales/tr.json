@@ -1371,7 +1371,7 @@
       "zero": "Kalıcı oturumlar, izinler ve OpenAI uyumlu herhangi bir sağlayıcıyla çalışan yerel bir terminal kodlama ajanı.",
       "dyad": "Açık kaynaklı bir masaüstü uygulama oluşturucu; bu ağ geçidini /v1 URL'siyle özel sağlayıcı olarak ekleyin."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "Yeni sürüm mevcut",

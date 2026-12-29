@@ -1371,7 +1371,7 @@
       "zero": "স্থায়ী সেশন, অনুমতি এবং যেকোনো OpenAI-সামঞ্জস্যপূর্ণ প্রোভাইডারসহ একটি লোকাল টার্মিনাল কোডিং এজেন্ট।",
       "dyad": "ওপেন-সোর্স ডেস্কটপ অ্যাপ নির্মাতা; /v1 URL দিয়ে এই গেটওয়েকে কাস্টম প্রোভাইডার হিসেবে যোগ করুন।"
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

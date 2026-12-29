@@ -1371,7 +1371,7 @@
       "zero": "Локальний термінальний агент для програмування зі збереженими сесіями, дозволами та будь-яким OpenAI-сумісним провайдером.",
       "dyad": "Конструктор настільних застосунків з відкритим кодом; додайте цей шлюз як власного провайдера з URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

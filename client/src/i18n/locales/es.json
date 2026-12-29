@@ -1371,7 +1371,7 @@
       "zero": "Un agente de programación para terminal local con sesiones persistentes, permisos y cualquier proveedor compatible con OpenAI.",
       "dyad": "Un creador de apps de escritorio de código abierto; añade esta pasarela como proveedor personalizado con la URL /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

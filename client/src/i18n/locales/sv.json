@@ -1371,7 +1371,7 @@
       "zero": "En lokal terminalbaserad kodagent med beständiga sessioner, behörigheter och stöd för alla OpenAI-kompatibla leverantörer.",
       "dyad": "En appbyggare med öppen källkod för skrivbordet; lägg till den här gatewayen som anpassad leverantör med /v1-URL:en."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

@@ -1371,7 +1371,7 @@
       "zero": "Wakala wa uandishi wa msimbo kwenye terminal ya ndani yenye vipindi endelevu, ruhusa, na mtoa huduma yeyote anayelingana na OpenAI.",
       "dyad": "Kiunda programu za kompyuta cha chanzo huria; ongeza lango hili kama mtoa huduma maalum kwa URL ya /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

@@ -1371,7 +1371,7 @@
       "zero": "ସ୍ଥାୟୀ ସେସନ୍, ଅନୁମତି ଏବଂ ଯେକୌଣସି OpenAI-ସୁସଙ୍ଗତ ପ୍ରଦାତା ସହିତ ଏକ ସ୍ଥାନୀୟ ଟର୍ମିନାଲ୍ କୋଡିଂ ଏଜେଣ୍ଟ।",
       "dyad": "ଓପନ୍-ସୋର୍ସ ଡେସ୍କଟପ୍ ଆପ୍ ନିର୍ମାତା; /v1 URL ସହିତ ଏହି ଗେଟୱେକୁ କଷ୍ଟମ୍ ପ୍ରଦାତା ଭାବେ ଯୋଡନ୍ତୁ।"
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

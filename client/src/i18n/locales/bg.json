@@ -1371,7 +1371,7 @@
       "zero": "Локален терминален агент за програмиране с устойчиви сесии, разрешения и всеки доставчик, съвместим с OpenAI.",
       "dyad": "Настолен конструктор на приложения с отворен код; добавете този шлюз като персонализиран доставчик с URL адреса /v1."
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

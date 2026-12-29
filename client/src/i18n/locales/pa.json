@@ -1371,7 +1371,7 @@
       "zero": "ਸਥਾਈ ਸੈਸ਼ਨਾਂ, ਇਜਾਜ਼ਤਾਂ ਅਤੇ ਕਿਸੇ ਵੀ OpenAI-ਅਨੁਕੂਲ ਪ੍ਰਦਾਤਾ ਵਾਲਾ ਲੋਕਲ ਟਰਮੀਨਲ ਕੋਡਿੰਗ ਏਜੰਟ।",
       "dyad": "ਓਪਨ-ਸੋਰਸ ਡੈਸਕਟਾਪ ਐਪ ਬਿਲਡਰ; /v1 URL ਨਾਲ ਇਸ ਗੇਟਵੇ ਨੂੰ ਕਸਟਮ ਪ੍ਰਦਾਤਾ ਵਜੋਂ ਜੋੜੋ।"
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

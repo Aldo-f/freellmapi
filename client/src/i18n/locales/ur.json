@@ -1371,7 +1371,7 @@
       "zero": "پائیدار سیشنز، اجازتوں اور کسی بھی OpenAI مطابقت پذیر فراہم کنندہ کے ساتھ ایک مقامی ٹرمینل کوڈنگ ایجنٹ۔",
       "dyad": "اوپن سورس ڈیسک ٹاپ ایپ بلڈر؛ اس گیٹ وے کو /v1 URL کے ساتھ کسٹم فراہم کنندہ کے طور پر شامل کریں۔"
     },
-    "quickstartAll": "Configures every supported agent at once"
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",
