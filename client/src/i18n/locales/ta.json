@@ -1370,7 +1370,8 @@
       "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
       "zero": "நிலைத்த அமர்வுகள், அனுமதிகள் மற்றும் எந்த OpenAI-இணக்கமான வழங்குநருடனும் செயல்படும் உள்ளூர் டெர்மினல் கோடிங் ஏஜென்ட்.",
       "dyad": "திறந்த மூல டெஸ்க்டாப் ஆப் பில்டர்; /v1 URL உடன் இந்த கேட்வேயை தனிப்பயன் வழங்குநராகச் சேர்க்கவும்."
-    }
+    },
+    "quickstartAll": "Configures every supported agent at once"
   },
   "update": {
     "available": "New version available",

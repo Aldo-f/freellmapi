@@ -1370,7 +1370,8 @@
       "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
       "zero": "స్థిరమైన సెషన్‌లు, అనుమతులు మరియు ఏదైనా OpenAI-అనుకూల ప్రొవైడర్‌తో కూడిన లోకల్ టెర్మినల్ కోడింగ్ ఏజెంట్.",
       "dyad": "ఓపెన్ సోర్స్ డెస్క్‌టాప్ యాప్ బిల్డర్; /v1 URLతో ఈ గేట్‌వేను కస్టమ్ ప్రొవైడర్‌గా జోడించండి."
-    }
+    },
+    "quickstartAll": "Configures every supported agent at once"
   },
   "update": {
     "available": "New version available",
