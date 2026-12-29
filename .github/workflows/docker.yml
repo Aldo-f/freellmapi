@@ -34,6 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Lowercase image reference
+        run: echo "IMAGE=${IMAGE,,}" >> "$GITHUB_ENV"
+
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           # Shared runner IPs can exhaust Docker Hub's anonymous pull quota.
@@ -98,6 +101,9 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [build]
     steps:
+      - name: Lowercase image reference
+        run: echo "IMAGE=${IMAGE,,}" >> "$GITHUB_ENV"
+
       - name: Download digests
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
