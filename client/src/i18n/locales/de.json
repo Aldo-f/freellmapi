@@ -1370,7 +1370,8 @@
       "zcode": "Der Coding-Agent von Z.ai für seine GLM-Modelle, der über ein Provider-Verzeichnis jede OpenAI-kompatible Endstelle anspricht.",
       "zero": "Ein lokaler Terminal-Coding-Agent mit dauerhaften Sitzungen, Berechtigungen und jedem OpenAI-kompatiblen Anbieter.",
       "dyad": "Ein quelloffener Desktop-App-Builder; füge dieses Gateway als eigenen Anbieter mit der /v1-URL hinzu."
-    }
+    },
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

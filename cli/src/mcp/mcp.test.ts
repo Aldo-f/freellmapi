@@ -383,6 +383,17 @@ describe('connect_agent', () => {
       expect(text).not.toContain(KEY);
     }
   });
+
+  it('does not offer the CLI-only setup-all pseudo-command as an agent', async () => {
+    const { handle, call } = connect();
+    const { result }: any = await handle({ id: 2, method: 'tools/list' });
+    const connectTool = result.tools.find((tool: any) => tool.name === 'connect_agent');
+    expect(connectTool.inputSchema.properties.agent.enum).not.toContain('all');
+    const { data, error } = await call('connect_agent', { agent: 'all' });
+    expect(error).toBe(false);
+    expect(data.agents.all).toBeUndefined();
+    expect(Object.keys(data.agents)).not.toContain('all');
+  });
 });
 
 it('treats localhost and 127.0.0.1 as one router', () => {

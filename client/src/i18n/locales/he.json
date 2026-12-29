@@ -1370,7 +1370,8 @@
       "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
       "zero": "סוכן קוד מקומי לטרמינל עם סשנים מתמשכים, הרשאות ותמיכה בכל ספק תואם OpenAI.",
       "dyad": "בונה אפליקציות שולחני בקוד פתוח; הוסיפו את השער הזה כספק מותאם אישית עם כתובת ה-/v1."
-    }
+    },
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

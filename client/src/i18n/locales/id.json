@@ -1370,7 +1370,8 @@
       "zcode": "Agen kode Z.ai untuk model GLM-nya, terhubung ke endpoint apa pun yang kompatibel dengan OpenAI melalui registri penyedia.",
       "zero": "Agen coding terminal lokal dengan sesi persisten, kontrol izin, dan penyedia apa pun yang kompatibel dengan OpenAI.",
       "dyad": "Pembuat aplikasi desktop sumber terbuka; tambahkan gateway ini sebagai penyedia kustom dengan URL /v1."
-    }
+    },
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

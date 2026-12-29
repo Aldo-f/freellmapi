@@ -1370,7 +1370,8 @@
       "zcode": "Z.ai의 GLM 모델용 코딩 에이전트. 제공자 레지스트리를 통해 OpenAI 호환 엔드포인트를 사용할 수 있습니다.",
       "zero": "지속 세션, 권한 제어, 그리고 모든 OpenAI 호환 공급자를 지원하는 로컬 터미널 코딩 에이전트입니다.",
       "dyad": "오픈 소스 데스크톱 앱 빌더입니다. 이 게이트웨이를 /v1 URL로 사용자 지정 공급자에 추가하세요."
-    }
+    },
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

@@ -6,7 +6,7 @@ import process from 'node:process';
 import spawn from 'cross-spawn';
 import { Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { applyGeneratedFiles, printDryRunDiff, type ApplyResult } from './config-files.js';
+import { applyGeneratedFiles, printDryRunDiff, redactSecret, type ApplyResult } from './config-files.js';
 import { detectChatGptClient } from './detect.js';
 import { getTool, tools } from './tools.js';
 import { credentialSyncNote, nodeSqliteOpener, opencodeDbPath, syncOpencodeCredential } from './opencode-credential.js';
@@ -337,6 +337,7 @@ function help(): string {
     '',
     'Commands:',
     ...tools.map(tool => `  ${tool.command.padEnd(17)} ${tool.name}`),
+    '  setup-all         Configure every file-based agent (guide-only: MANUAL); --dry-run groups planned changes per agent, redacts the API key, writes nothing',
     '  doctor [tool…]    Check whether a tool\'s requests actually reach this gateway',
     '                    (--timeout MS raises the probe wait on a slow link)',
     '  launch            Run Claude Code with credentials injected into the child environment',
@@ -360,32 +361,36 @@ export interface SetupResult {
   notes: string[];
 }
 
+export type SetupOptions = Pick<CliOptions, 'url' | 'profile' | 'model' | 'dryRun' | 'contextWindow'>;
+
 /** Everything `setup-*` does except printing, so the MCP server (whose stdout
- *  is the protocol) can run it too. */
+ *  is the protocol) can run it too. Pass `rosters` to reuse catalogs fetched
+ *  once by a bulk caller such as setup-all. */
 export async function applySetup(
   command: string,
-  options: Pick<CliOptions, 'url' | 'profile' | 'model' | 'dryRun' | 'contextWindow'>,
+  options: SetupOptions,
   apiKey: string,
   warn?: (message: string) => void,
+  rosters?: Catalogs,
 ): Promise<SetupResult> {
   const tool = getTool(command.replace(/^setup-/, ''));
   if (!tool) throw new Error(`Unknown setup command '${command}'`);
-  const rosters = await catalogs(options.url, apiKey);
+  const loadedRosters = rosters ?? await catalogs(options.url, apiKey);
   // --model was parsed but never reached the generators, so `setup-x --model y`
   // silently wrote whatever primaryModel() preferred. Validate it against the
   // unfiltered catalog (so an out-of-quota model is not reported as a typo)
   // and thread it through.
-  const requestedModelId = resolvePinnedModel(options.model, rosters, warn)?.id;
+  const requestedModelId = resolvePinnedModel(options.model, loadedRosters, warn)?.id;
   const context: GenerateContext = {
     url: rootUrl(options.url),
     apiKey,
     profile: options.profile,
-    models: rosters.available,
+    models: loadedRosters.available,
     homeDir: os.homedir(),
     requestedModelId,
-    requestedModel: rosters.full.find(model => model.id === requestedModelId) ?? (requestedModelId
+    requestedModel: loadedRosters.full.find(model => model.id === requestedModelId) ?? (requestedModelId
       // `auto:fast` is served but not listed; `auto` has the window that fits it.
-      ? { ...rosters.full.find(model => model.id === 'auto'), id: requestedModelId }
+      ? { ...loadedRosters.full.find(model => model.id === 'auto'), id: requestedModelId }
       : undefined),
     contextWindow: options.contextWindow,
     detectedClient: detectChatGptClient(),
@@ -413,25 +418,51 @@ export async function applySetup(
   return { tool, files, notes };
 }
 
+function printSetupResult(result: SetupResult, dryRun: boolean, agentId?: string, secret?: string): void {
+  if (dryRun && agentId) {
+    process.stdout.write(`\n${agentId} (${result.tool.name})\n`);
+    if (result.files.length === 0) {
+      process.stdout.write('  MANUAL: no files written; follow the manual steps below.\n');
+      for (const note of result.notes) process.stdout.write(`${redactSecret(note, secret)}\n`);
+      return;
+    }
+    process.stdout.write('  Destination files:\n');
+    for (const file of result.files) {
+      process.stdout.write(`    - ${normalizeFilePath(file.path)}\n`);
+    }
+    process.stdout.write('  Planned changes:\n');
+    for (const file of result.files) {
+      if (file.changed) {
+        process.stdout.write(`${printDryRunDiff(file, secret)}\n`);
+      } else {
+        process.stdout.write(`    unchanged ${file.path}\n`);
+      }
+    }
+    for (const note of result.notes) process.stdout.write(`${redactSecret(note, secret)}\n`);
+    return;
+  }
+
+  if (result.files.length === 0) {
+    for (const note of result.notes) process.stdout.write(`${redactSecret(note, secret)}\n`);
+    return;
+  }
+  for (const file of result.files) {
+    if (dryRun && file.changed) {
+      process.stdout.write(`${printDryRunDiff(file, secret)}\n`);
+    } else if (file.changed) {
+      process.stdout.write(`Updated ${file.path}\n`);
+      if (file.backupPath) process.stdout.write(`Backup: ${file.backupPath}\n`);
+    } else {
+      process.stdout.write(`Unchanged ${file.path}\n`);
+    }
+  }
+  for (const note of result.notes) process.stdout.write(`\n${redactSecret(note, secret)}\n`);
+}
+
 async function setup(command: string, options: CliOptions): Promise<void> {
   if (!getTool(command.replace(/^setup-/, ''))) throw new Error(`Unknown setup command '${command}'`);
   const apiKey = options.apiKey ?? await promptForKey();
-  const { files, notes } = await applySetup(command, options, apiKey);
-  if (files.length === 0) {
-    for (const note of notes) process.stdout.write(`${note}\n`);
-    return;
-  }
-  for (const result of files) {
-    if (options.dryRun && result.changed) {
-      process.stdout.write(`${printDryRunDiff(result)}\n`);
-    } else if (result.changed) {
-      process.stdout.write(`Updated ${result.path}\n`);
-      if (result.backupPath) process.stdout.write(`Backup: ${result.backupPath}\n`);
-    } else {
-      process.stdout.write(`Unchanged ${result.path}\n`);
-    }
-  }
-  for (const note of notes) process.stdout.write(`\n${note}\n`);
+  printSetupResult(await applySetup(command, options, apiKey), options.dryRun);
 }
 
 /** `setup-codex --undo`. Needs no gateway and no key: it must still work after
@@ -653,6 +684,9 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     return 0;
   }
   if (options.undo) return undoCodex(options);
+  if (command === 'setup-all') {
+    return runSetupAll(options);
+  }
   if (command.startsWith('setup-')) {
     await setup(command, options);
     if (command === 'setup-claude') process.stderr.write(CLAUDE_ROUTING_NOTE);
@@ -715,4 +749,120 @@ if (isDirectExecution()) {
       },
     );
   }
+}
+
+interface SetupAllOutcome {
+  tool: string;
+  status: 'OK' | 'FAIL' | 'MANUAL';
+  fileBased: boolean;
+  notes: string[];
+}
+
+function normalizeFilePath(p: string): string {
+  return p.replace(/\\/g, '/');
+}
+
+export function duplicateDestinationWarnings(entries: Array<{ tool: string; destinationFiles: string[] }>): string[] {
+  const pathToTools = new Map<string, string[]>();
+  for (const entry of entries) {
+    const seen = new Set<string>();
+    for (const file of entry.destinationFiles) {
+      const normalized = normalizeFilePath(file);
+      if (seen.has(normalized)) continue;
+      seen.add(normalized);
+      const toolsForPath = pathToTools.get(normalized) ?? [];
+      toolsForPath.push(entry.tool);
+      pathToTools.set(normalized, toolsForPath);
+    }
+  }
+  const warnings: string[] = [];
+  for (const [file, toolsForPath] of pathToTools) {
+    const distinct = [...new Set(toolsForPath)];
+    if (distinct.length > 1) {
+      warnings.push(`${file} is targeted by ${distinct.join(', ')}`);
+    }
+  }
+  return warnings;
+}
+
+async function runSetupAll(options: CliOptions): Promise<number> {
+  const apiKey = options.apiKey ?? (await promptForKey());
+  // Fetch the catalogs once for the whole run and reuse them for every agent.
+  // Fetching inside the per-agent loop serialized a 10s timeout per agent when
+  // the gateway was down.
+  const rosters = await catalogs(options.url, apiKey);
+  // --model warnings are identical for every agent; report each distinct
+  // warning once instead of once per agent via resolvePinnedModel's default
+  // stderr callback.
+  const warnedWarnings = new Set<string>();
+  const warnOnce = (message: string): void => {
+    if (warnedWarnings.has(message)) return;
+    warnedWarnings.add(message);
+    process.stderr.write(message);
+  };
+  if (options.dryRun) process.stdout.write('Dry run: no files will be written.\n');
+
+  const outcomes: SetupAllOutcome[] = [];
+  const entries: Array<{ tool: string; destinationFiles: string[] }> = [];
+  const changedByTool = new Map<string, boolean>();
+
+  for (const tool of tools) {
+    const fileBased = tool.configType !== 'guide';
+    try {
+      const result = await applySetup(tool.command, options, apiKey, warnOnce, rosters);
+      entries.push({ tool: tool.id, destinationFiles: result.files.map(file => file.path) });
+      changedByTool.set(tool.id, result.files.some(file => file.changed));
+      printSetupResult(
+        result,
+        options.dryRun,
+        options.dryRun ? tool.id : undefined,
+        options.dryRun ? apiKey : undefined,
+      );
+      if (fileBased && tool.id === 'claude') process.stderr.write(CLAUDE_ROUTING_NOTE);
+      outcomes.push({
+        tool: tool.id,
+        status: fileBased ? 'OK' : 'MANUAL',
+        fileBased,
+        notes: [],
+      });
+    } catch (error) {
+      entries.push({ tool: tool.id, destinationFiles: [] });
+      changedByTool.set(tool.id, false);
+      outcomes.push({
+        tool: tool.id,
+        // Guide-only agents never write configuration, so even an error while
+        // preparing their instructions is not a configured-setup failure.
+        status: fileBased ? 'FAIL' : 'MANUAL',
+        fileBased,
+        notes: [error instanceof Error ? error.message : String(error)],
+      });
+    }
+  }
+
+  for (const warning of duplicateDestinationWarnings(entries)) {
+    process.stderr.write(`Warning: ${warning}\n`);
+  }
+
+  for (const outcome of outcomes) {
+    const wouldUpdate = changedByTool.get(outcome.tool) === true;
+    const label = outcome.status === 'MANUAL'
+      ? 'MANUAL'
+      : outcome.status === 'FAIL'
+        ? 'FAIL'
+        : options.dryRun
+          ? (wouldUpdate ? 'WOULD UPDATE (dry-run)' : 'UNCHANGED (dry-run)')
+          : 'OK';
+    const notes = outcome.notes.map(note => redactSecret(note, options.dryRun ? apiKey : undefined));
+    process.stdout.write(
+      `${outcome.tool}: ${label}${notes.length ? ` (${notes.join('; ')})` : ''}\n`,
+    );
+  }
+
+  if (options.dryRun) {
+    process.stdout.write('(dry run, nothing written)\n');
+  }
+  // Only a failed file-based agent makes the command exit nonzero. MANUAL
+  // entries were not configured, but they are informational and do not fail
+  // the run.
+  return outcomes.some(outcome => outcome.fileBased && outcome.status === 'FAIL') ? 1 : 0;
 }

@@ -869,6 +869,7 @@
     "apiKey": "API key",
     "quickstartTitle": "Quick start",
     "quickstart": "Fastest path: configure Claude Code from the live catalog.",
+    "quickstartAll": "Fastest path: configure every supported agent at once.",
     "currentKey": "Current unified key:",
     "seenRecently": "Seen recently",
     "setupLabel": "Automatic setup",

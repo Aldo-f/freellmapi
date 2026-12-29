@@ -1370,7 +1370,8 @@
       "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
       "zero": "En lokal terminalbaserad kodagent med beständiga sessioner, behörigheter och stöd för alla OpenAI-kompatibla leverantörer.",
       "dyad": "En appbyggare med öppen källkod för skrivbordet; lägg till den här gatewayen som anpassad leverantör med /v1-URL:en."
-    }
+    },
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

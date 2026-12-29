@@ -1370,7 +1370,8 @@
       "zcode": "Z.ai が GLM モデル向けに作ったコーディングエージェント。プロバイダ登録経由で OpenAI 互換エンドポイントに接続できます。",
       "zero": "永続セッションや権限管理を備え、あらゆる OpenAI 互換プロバイダーに対応するローカル端末向けコーディングエージェント。",
       "dyad": "オープンソースのデスクトップ向けアプリビルダー。このゲートウェイを /v1 の URL でカスタムプロバイダーとして追加します。"
-    }
+    },
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",

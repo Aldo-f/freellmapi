@@ -1370,7 +1370,8 @@
       "zcode": "وكيل البرمجة من Z.ai لنماذج GLM الخاصة به، ويتصل بأي نقطة نهاية متوافقة مع OpenAI عبر سجل المزودات.",
       "zero": "وكيل برمجة محلي للطرفية يدعم الجلسات الدائمة والأذونات وأي مزود متوافق مع OpenAI.",
       "dyad": "أداة مفتوحة المصدر لبناء التطبيقات على سطح المكتب؛ أضف هذه البوابة كمزود مخصص بعنوان /v1."
-    }
+    },
+    "quickstartAll": "Fastest path: configure every supported agent at once."
   },
   "update": {
     "available": "New version available",
