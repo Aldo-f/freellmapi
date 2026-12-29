@@ -6,6 +6,7 @@
 
 ```bash
 npx freellmapi setup-claude        # wire Claude Code
+npx freellmapi setup-all           # wire every file-based agent (guide-only agents report MANUAL)
 npx freellmapi setup-codex         # wire Codex CLI
 npx freellmapi setup-dsh           # wire DeepSeek Harness
 npx freellmapi setup-mimo          # wire MiMo Code
@@ -44,6 +45,7 @@ Every generator (`cli/src/tools.ts`) fetches the live catalog, resolves `--model
 | `setup-dyad` | guide only | OpenAI Chat | Prints the Dyad custom provider values (no file) |
 | `setup-cursor` | guide only | OpenAI Chat | Manual `Cursor Settings → Models → Add Model` (no file) |
 | `setup-generic` | guide only | OpenAI Chat | Any OpenAI-compatible client |
+| `setup-all` | all file-based targets above | — | Configures every file-based agent with one catalog fetch and prints per-agent `OK`/`FAIL`/`MANUAL` status. Guide-only agents are labelled `MANUAL` and never reported as configured; only a failed file-based setup makes it exit 1. |
 
 ## Zero-persistence launchers
 

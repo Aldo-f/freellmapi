@@ -337,6 +337,7 @@ function help(): string {
     '',
     'Commands:',
     ...tools.map(tool => `  ${tool.command.padEnd(17)} ${tool.name}`),
+    '  setup-all         Configure every file-based agent; guide-only agents are reported as MANUAL',
     '  doctor [tool…]    Check whether a tool\'s requests actually reach this gateway',
     '                    (--timeout MS raises the probe wait on a slow link)',
     '  launch            Run Claude Code with credentials injected into the child environment',
@@ -360,32 +361,36 @@ export interface SetupResult {
   notes: string[];
 }
 
+export type SetupOptions = Pick<CliOptions, 'url' | 'profile' | 'model' | 'dryRun' | 'contextWindow'>;
+
 /** Everything `setup-*` does except printing, so the MCP server (whose stdout
- *  is the protocol) can run it too. */
+ *  is the protocol) can run it too. Pass `rosters` to reuse catalogs fetched
+ *  once by a bulk caller such as setup-all. */
 export async function applySetup(
   command: string,
-  options: Pick<CliOptions, 'url' | 'profile' | 'model' | 'dryRun' | 'contextWindow'>,
+  options: SetupOptions,
   apiKey: string,
   warn?: (message: string) => void,
+  rosters?: Catalogs,
 ): Promise<SetupResult> {
   const tool = getTool(command.replace(/^setup-/, ''));
   if (!tool) throw new Error(`Unknown setup command '${command}'`);
-  const rosters = await catalogs(options.url, apiKey);
+  const loadedRosters = rosters ?? await catalogs(options.url, apiKey);
   // --model was parsed but never reached the generators, so `setup-x --model y`
   // silently wrote whatever primaryModel() preferred. Validate it against the
   // unfiltered catalog (so an out-of-quota model is not reported as a typo)
   // and thread it through.
-  const requestedModelId = resolvePinnedModel(options.model, rosters, warn)?.id;
+  const requestedModelId = resolvePinnedModel(options.model, loadedRosters, warn)?.id;
   const context: GenerateContext = {
     url: rootUrl(options.url),
     apiKey,
     profile: options.profile,
-    models: rosters.available,
+    models: loadedRosters.available,
     homeDir: os.homedir(),
     requestedModelId,
-    requestedModel: rosters.full.find(model => model.id === requestedModelId) ?? (requestedModelId
+    requestedModel: loadedRosters.full.find(model => model.id === requestedModelId) ?? (requestedModelId
       // `auto:fast` is served but not listed; `auto` has the window that fits it.
-      ? { ...rosters.full.find(model => model.id === 'auto'), id: requestedModelId }
+      ? { ...loadedRosters.full.find(model => model.id === 'auto'), id: requestedModelId }
       : undefined),
     contextWindow: options.contextWindow,
     detectedClient: detectChatGptClient(),
@@ -413,25 +418,28 @@ export async function applySetup(
   return { tool, files, notes };
 }
 
+function printSetupResult(result: SetupResult, dryRun: boolean): void {
+  if (result.files.length === 0) {
+    for (const note of result.notes) process.stdout.write(`${note}\n`);
+    return;
+  }
+  for (const file of result.files) {
+    if (dryRun && file.changed) {
+      process.stdout.write(`${printDryRunDiff(file)}\n`);
+    } else if (file.changed) {
+      process.stdout.write(`Updated ${file.path}\n`);
+      if (file.backupPath) process.stdout.write(`Backup: ${file.backupPath}\n`);
+    } else {
+      process.stdout.write(`Unchanged ${file.path}\n`);
+    }
+  }
+  for (const note of result.notes) process.stdout.write(`\n${note}\n`);
+}
+
 async function setup(command: string, options: CliOptions): Promise<void> {
   if (!getTool(command.replace(/^setup-/, ''))) throw new Error(`Unknown setup command '${command}'`);
   const apiKey = options.apiKey ?? await promptForKey();
-  const { files, notes } = await applySetup(command, options, apiKey);
-  if (files.length === 0) {
-    for (const note of notes) process.stdout.write(`${note}\n`);
-    return;
-  }
-  for (const result of files) {
-    if (options.dryRun && result.changed) {
-      process.stdout.write(`${printDryRunDiff(result)}\n`);
-    } else if (result.changed) {
-      process.stdout.write(`Updated ${result.path}\n`);
-      if (result.backupPath) process.stdout.write(`Backup: ${result.backupPath}\n`);
-    } else {
-      process.stdout.write(`Unchanged ${result.path}\n`);
-    }
-  }
-  for (const note of notes) process.stdout.write(`\n${note}\n`);
+  printSetupResult(await applySetup(command, options, apiKey), options.dryRun);
 }
 
 /** `setup-codex --undo`. Needs no gateway and no key: it must still work after
@@ -720,21 +728,50 @@ if (isDirectExecution()) {
   }
 }
 
+interface SetupAllOutcome {
+  tool: string;
+  status: 'OK' | 'FAIL' | 'MANUAL';
+  fileBased: boolean;
+  notes: string[];
+}
+
 async function runSetupAll(options: CliOptions): Promise<number> {
-  const apiKey = options.apiKey || (await promptForKey(false));
-  const url = options.url || "http://localhost:3001";
-  const results: { tool: string; success: boolean; notes: string[] }[] = [];
+  const apiKey = options.apiKey ?? (await promptForKey());
+  // Fetch the catalogs once for the whole run and reuse them for every agent.
+  // Fetching inside the per-agent loop serialized a 10s timeout per agent when
+  // the gateway was down.
+  const rosters = await catalogs(options.url, apiKey);
+  const outcomes: SetupAllOutcome[] = [];
   for (const tool of tools) {
-    if (tool.id === 'all') continue;
+    const fileBased = tool.configType !== 'guide';
     try {
-      await setup(tool.command, { ...options, apiKey, url });
-      results.push({ tool: tool.id, success: true, notes: [] });
-    } catch (e: any) {
-      results.push({ tool: tool.id, success: false, notes: [e.message || String(e)] });
+      const result = await applySetup(tool.command, options, apiKey, undefined, rosters);
+      printSetupResult(result, options.dryRun);
+      if (fileBased && tool.id === 'claude') process.stderr.write(CLAUDE_ROUTING_NOTE);
+      outcomes.push({
+        tool: tool.id,
+        status: fileBased ? 'OK' : 'MANUAL',
+        fileBased,
+        notes: [],
+      });
+    } catch (error) {
+      outcomes.push({
+        tool: tool.id,
+        // Guide-only agents never write configuration, so even an error while
+        // preparing their instructions is not a configured-setup failure.
+        status: fileBased ? 'FAIL' : 'MANUAL',
+        fileBased,
+        notes: [error instanceof Error ? error.message : String(error)],
+      });
     }
   }
-  for (const res of results) {
-    process.stdout.write(`${res.tool}: ${res.success ? "OK" : "FAIL"}${res.notes.length ? " (" + res.notes.join("; ") + ")" : ""}\n`);
+  for (const outcome of outcomes) {
+    process.stdout.write(
+      `${outcome.tool}: ${outcome.status}${outcome.notes.length ? ` (${outcome.notes.join('; ')})` : ''}\n`,
+    );
   }
-  return results.every(r => r.success) ? 0 : 1;
+  // Only a failed file-based agent makes the command exit nonzero. MANUAL
+  // entries were not configured, but they are informational and do not fail
+  // the run.
+  return outcomes.some(outcome => outcome.fileBased && outcome.status === 'FAIL') ? 1 : 0;
 }
