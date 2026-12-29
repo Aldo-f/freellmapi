@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { execFileSync } from 'node:child_process';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { main } from './index.js';
+import { duplicateDestinationWarnings, main } from './index.js';
 import { renderFile } from './config-files.js';
 import { tools } from './tools.js';
 import type { GenerateContext } from './types.js';
@@ -237,6 +237,131 @@ describe('setup-all', () => {
     await main(['setup-all', '--url', 'http://127.0.0.1:3999', '--api-key', KEY, '--model', 'fast-coder']);
     expect((errorOutput.match(/could not fetch the unfiltered model catalog/g) ?? []).length).toBe(1);
   });
+
+  it('partial-failure then fix then retry preserves succeeded files and unrelated settings', async () => {
+    // Claude runs first (file-based) and succeeds; cline runs later and fails.
+    const claudeSettings = path.join(home, '.claude', 'settings.json');
+    fs.mkdirSync(path.dirname(claudeSettings), { recursive: true });
+    fs.writeFileSync(claudeSettings, JSON.stringify({ unrelatedSetting: true }, null, 2) + '\n');
+
+    const clineConfig = path.join(home, '.cline', 'data', 'settings', 'providers.json');
+    fs.mkdirSync(path.dirname(clineConfig), { recursive: true });
+    fs.writeFileSync(clineConfig, '{not valid json');
+
+    const run1 = await main(['setup-all', '--url', 'http://127.0.0.1:3999', '--api-key', KEY]);
+    expect(run1).toBe(1);
+    expect(output).toContain('claude: OK');
+    expect(output).toContain('cline: FAIL');
+    for (const tool of tools.filter(entry => entry.configType === 'guide')) {
+      expect(output, tool.id).toContain(`${tool.id}: MANUAL`);
+      expect(output).not.toContain(`${tool.id}: OK`);
+    }
+
+    const claudeAfterRun1 = fs.readFileSync(claudeSettings, 'utf8');
+    const claudeAfterRun1Json = JSON.parse(claudeAfterRun1) as { unrelatedSetting?: boolean };
+    expect(claudeAfterRun1Json.unrelatedSetting).toBe(true);
+
+    // Fix the failing agent with valid content that includes an unrelated setting.
+    fs.writeFileSync(clineConfig, JSON.stringify({ unrelatedClineSetting: 'keep-me' }, null, 2) + '\n');
+    const claudeBackupsBeforeRun2 = listRegularFiles(path.join(home, '.claude'))
+      .filter(file => file.includes('.backup-'))
+      .sort();
+
+    output = '';
+    errorOutput = '';
+    const run2 = await main(['setup-all', '--url', 'http://127.0.0.1:3999', '--api-key', KEY]);
+    expect(run2).toBe(0);
+    expect(output).toContain('claude: OK');
+    expect(output).toContain('cline: OK');
+    for (const tool of tools.filter(entry => entry.configType === 'guide')) {
+      expect(output, tool.id).toContain(`${tool.id}: MANUAL`);
+      expect(output).not.toContain(`${tool.id}: OK`);
+    }
+
+    // Previously succeeded file is byte-for-byte identical and got no new backup.
+    expect(fs.readFileSync(claudeSettings, 'utf8')).toBe(claudeAfterRun1);
+    const claudeBackupsAfterRun2 = listRegularFiles(path.join(home, '.claude'))
+      .filter(file => file.includes('.backup-'))
+      .sort();
+    expect(claudeBackupsAfterRun2).toEqual(claudeBackupsBeforeRun2);
+
+    // Unrelated settings preserved in both the first-succeeded and fixed agent files.
+    const claudeAfterRun2 = JSON.parse(fs.readFileSync(claudeSettings, 'utf8')) as { unrelatedSetting?: boolean };
+    expect(claudeAfterRun2.unrelatedSetting).toBe(true);
+    const clineAfterRun2 = JSON.parse(fs.readFileSync(clineConfig, 'utf8')) as { unrelatedClineSetting?: string };
+    expect(clineAfterRun2.unrelatedClineSetting).toBe('keep-me');
+  });
+
+  it('groups dry-run output per agent and writes nothing', async () => {
+    const code = await main(['setup-all', '--dry-run', '--url', 'http://127.0.0.1:3999', '--api-key', KEY]);
+    expect(code).toBe(0);
+    expect(output).toContain('Dry run: no files will be written.');
+
+    const claudeHeader = output.indexOf('claude (Claude Code)');
+    const claudePath = output.indexOf('.claude/settings.json');
+    expect(claudeHeader).toBeGreaterThan(-1);
+    expect(claudePath).toBeGreaterThan(claudeHeader);
+    expect(output).toContain('  Destination files:');
+    expect(output).toContain('  Planned changes:');
+
+    expect(output).toContain('dyad (Dyad)');
+    expect(output).toContain('  MANUAL: no files written; follow the manual steps below.');
+    expect(listRegularFiles(home)).toEqual([]);
+  });
+
+  it('dry-run redacts the API key from stdout and stderr and writes nothing', async () => {
+    const code = await main(['setup-all', '--dry-run', '--url', 'http://127.0.0.1:3999', '--api-key', KEY]);
+    expect(code).toBe(0);
+    expect(output).not.toContain(KEY);
+    expect(errorOutput).not.toContain(KEY);
+    expect(output).toContain('<redacted>');
+    expect(listRegularFiles(home)).toEqual([]);
+  });
+
+  it('labels dry-run summary as dry-run and keeps MANUAL guides', async () => {
+    const code = await main(['setup-all', '--dry-run', '--url', 'http://127.0.0.1:3999', '--api-key', KEY]);
+    expect(code).toBe(0);
+    expect(output).toContain('WOULD UPDATE (dry-run)');
+    expect(output).not.toMatch(/^claude: OK$/m);
+    expect(output).toMatch(/^dyad: MANUAL$/m);
+    expect(output).toContain('(dry run, nothing written)');
+  });
+
+  it('reports UNCHANGED (dry-run) for claude on a second dry-run after a real run', async () => {
+    expect(await main(['setup-all', '--url', 'http://127.0.0.1:3999', '--api-key', KEY])).toBe(0);
+    output = '';
+    errorOutput = '';
+    expect(await main(['setup-all', '--dry-run', '--url', 'http://127.0.0.1:3999', '--api-key', KEY])).toBe(0);
+    expect(output).toMatch(/^claude: UNCHANGED \(dry-run\)$/m);
+  });
+
+  it('emits no duplicate-destination warning during a normal setup-all run', async () => {
+    const code = await main(['setup-all', '--url', 'http://127.0.0.1:3999', '--api-key', KEY]);
+    expect(code).toBe(0);
+    expect(errorOutput).not.toContain('Warning: duplicate');
+  });
+});
+
+describe('duplicateDestinationWarnings', () => {
+  it('returns empty for distinct destination files', () => {
+    expect(duplicateDestinationWarnings([
+      { tool: 'claude', destinationFiles: ['/home/.claude/settings.json'] },
+      { tool: 'codex', destinationFiles: ['/home/.codex/config.toml', '/home/.codex/.env'] },
+    ])).toEqual([]);
+  });
+
+  it('warns when two distinct tools target the same file', () => {
+    expect(duplicateDestinationWarnings([
+      { tool: 'claude', destinationFiles: ['C:\\Users\\me\\.claude\\settings.json'] },
+      { tool: 'codex', destinationFiles: ['C:/Users/me/.claude/settings.json'] },
+    ])).toEqual(['C:/Users/me/.claude/settings.json is targeted by claude, codex']);
+  });
+
+  it('does not warn when the same tool lists a file twice', () => {
+    expect(duplicateDestinationWarnings([
+      { tool: 'claude', destinationFiles: ['/home/.claude/settings.json', '/home/.claude/settings.json'] },
+    ])).toEqual([]);
+  });
 });
 
 function runCommand(
@@ -303,6 +428,50 @@ describe('setup-all via built CLI', () => {
       expect(fs.existsSync(path.join(home, '.codex', 'config.toml'))).toBe(true);
       expect(listRegularFiles(home).sort())
         .toEqual([...expectedFileContents(url).keys()].map(file => path.relative(home, file)).sort());
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
+  }, 60_000);
+
+  it('runs the built CLI directly with --dry-run and redacts the key', async () => {
+    const requests: string[] = [];
+    const server = http.createServer((req, res) => {
+      requests.push(req.url ?? '');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ data: MODELS }));
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const tsc = path.join(REPO_ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
+      execFileSync(process.execPath, [tsc, '-p', path.join(CLI_ROOT, 'tsconfig.json')], {
+        cwd: CLI_ROOT,
+        stdio: 'pipe',
+      });
+
+      const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home };
+      delete env.FREELLMAPI_URL;
+      delete env.FREELLMAPI_API_KEY;
+      for (const [name, value] of Object.entries(ENV_OVERRIDES)) env[name] = value;
+      const result = await runCommand(
+        process.execPath,
+        [path.join(CLI_ROOT, 'dist', 'index.js'), 'setup-all', '--dry-run', '--url', url, '--api-key', KEY],
+        { cwd: REPO_ROOT, env }
+      );
+
+      expect(result.code, result.stderr).toBe(0);
+      expect(requests).toEqual(['/v1/models?available=true', '/v1/models']);
+      expect(result.stdout).toContain('Dry run: no files will be written.');
+      expect(result.stdout).toContain('claude (Claude Code)');
+      expect(result.stdout).toContain('  Destination files:');
+      expect(result.stdout).toContain('  Planned changes:');
+      expect(result.stdout).toContain('WOULD UPDATE (dry-run)');
+      expect(result.stdout).toMatch(/^dyad: MANUAL$/m);
+      expect(result.stdout).toContain('(dry run, nothing written)');
+      expect(result.stdout).not.toContain(KEY);
+      expect(result.stderr).not.toContain(KEY);
+      expect(result.stdout + result.stderr).toContain('<redacted>');
+      expect(listRegularFiles(home)).toEqual([]);
     } finally {
       await new Promise<void>(resolve => server.close(() => resolve()));
     }

@@ -183,6 +183,10 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+export function redactSecret(text: string, secret: string | undefined): string {
+  return secret ? text.split(secret).join('<redacted>') : text;
+}
+
 function continueEntryName(generated: string): string {
   const line = generated.split(/\r?\n/).find(candidate => /^name:/.test(candidate));
   if (!line) return 'FreeLLMAPI';
@@ -615,18 +619,18 @@ export function applyGeneratedFile(file: GeneratedFile, dryRun: boolean): ApplyR
   return applyGeneratedFiles([file], dryRun)[0];
 }
 
-export function printDryRunDiff(result: ApplyResult): string {
+export function printDryRunDiff(result: ApplyResult, secret?: string): string {
   const oldLines = result.previous.split(/\r?\n/);
   const newLines = result.rendered.split(/\r?\n/);
   const lines = [`--- ${result.path}`, `+++ ${result.path}`];
   if (!result.previous) {
     lines.push(...newLines.map(line => `+${line}`));
-    return lines.join('\n');
+    return redactSecret(lines.join('\n'), secret);
   }
   const prefix = oldLines.findIndex((line, index) => line !== newLines[index]);
   const changedAt = prefix < 0 ? 0 : prefix;
   lines.push(`@@ line ${changedAt + 1} @@`);
   lines.push(...oldLines.slice(changedAt).map(line => `-${line}`));
   lines.push(...newLines.slice(changedAt).map(line => `+${line}`));
-  return lines.join('\n');
+  return redactSecret(lines.join('\n'), secret);
 }

@@ -6,7 +6,7 @@ import process from 'node:process';
 import spawn from 'cross-spawn';
 import { Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { applyGeneratedFiles, printDryRunDiff, type ApplyResult } from './config-files.js';
+import { applyGeneratedFiles, printDryRunDiff, redactSecret, type ApplyResult } from './config-files.js';
 import { detectChatGptClient } from './detect.js';
 import { getTool, tools } from './tools.js';
 import { credentialSyncNote, nodeSqliteOpener, opencodeDbPath, syncOpencodeCredential } from './opencode-credential.js';
@@ -337,7 +337,7 @@ function help(): string {
     '',
     'Commands:',
     ...tools.map(tool => `  ${tool.command.padEnd(17)} ${tool.name}`),
-    '  setup-all         Configure every file-based agent; guide-only agents are reported as MANUAL',
+    '  setup-all         Configure every file-based agent (guide-only: MANUAL); --dry-run groups planned changes per agent, redacts the API key, writes nothing',
     '  doctor [tool…]    Check whether a tool\'s requests actually reach this gateway',
     '                    (--timeout MS raises the probe wait on a slow link)',
     '  launch            Run Claude Code with credentials injected into the child environment',
@@ -418,14 +418,37 @@ export async function applySetup(
   return { tool, files, notes };
 }
 
-function printSetupResult(result: SetupResult, dryRun: boolean): void {
+function printSetupResult(result: SetupResult, dryRun: boolean, agentId?: string, secret?: string): void {
+  if (dryRun && agentId) {
+    process.stdout.write(`\n${agentId} (${result.tool.name})\n`);
+    if (result.files.length === 0) {
+      process.stdout.write('  MANUAL: no files written; follow the manual steps below.\n');
+      for (const note of result.notes) process.stdout.write(`${redactSecret(note, secret)}\n`);
+      return;
+    }
+    process.stdout.write('  Destination files:\n');
+    for (const file of result.files) {
+      process.stdout.write(`    - ${normalizeFilePath(file.path)}\n`);
+    }
+    process.stdout.write('  Planned changes:\n');
+    for (const file of result.files) {
+      if (file.changed) {
+        process.stdout.write(`${printDryRunDiff(file, secret)}\n`);
+      } else {
+        process.stdout.write(`    unchanged ${file.path}\n`);
+      }
+    }
+    for (const note of result.notes) process.stdout.write(`${redactSecret(note, secret)}\n`);
+    return;
+  }
+
   if (result.files.length === 0) {
-    for (const note of result.notes) process.stdout.write(`${note}\n`);
+    for (const note of result.notes) process.stdout.write(`${redactSecret(note, secret)}\n`);
     return;
   }
   for (const file of result.files) {
     if (dryRun && file.changed) {
-      process.stdout.write(`${printDryRunDiff(file)}\n`);
+      process.stdout.write(`${printDryRunDiff(file, secret)}\n`);
     } else if (file.changed) {
       process.stdout.write(`Updated ${file.path}\n`);
       if (file.backupPath) process.stdout.write(`Backup: ${file.backupPath}\n`);
@@ -433,7 +456,7 @@ function printSetupResult(result: SetupResult, dryRun: boolean): void {
       process.stdout.write(`Unchanged ${file.path}\n`);
     }
   }
-  for (const note of result.notes) process.stdout.write(`\n${note}\n`);
+  for (const note of result.notes) process.stdout.write(`\n${redactSecret(note, secret)}\n`);
 }
 
 async function setup(command: string, options: CliOptions): Promise<void> {
@@ -735,6 +758,33 @@ interface SetupAllOutcome {
   notes: string[];
 }
 
+function normalizeFilePath(p: string): string {
+  return p.replace(/\\/g, '/');
+}
+
+export function duplicateDestinationWarnings(entries: Array<{ tool: string; destinationFiles: string[] }>): string[] {
+  const pathToTools = new Map<string, string[]>();
+  for (const entry of entries) {
+    const seen = new Set<string>();
+    for (const file of entry.destinationFiles) {
+      const normalized = normalizeFilePath(file);
+      if (seen.has(normalized)) continue;
+      seen.add(normalized);
+      const toolsForPath = pathToTools.get(normalized) ?? [];
+      toolsForPath.push(entry.tool);
+      pathToTools.set(normalized, toolsForPath);
+    }
+  }
+  const warnings: string[] = [];
+  for (const [file, toolsForPath] of pathToTools) {
+    const distinct = [...new Set(toolsForPath)];
+    if (distinct.length > 1) {
+      warnings.push(`${file} is targeted by ${distinct.join(', ')}`);
+    }
+  }
+  return warnings;
+}
+
 async function runSetupAll(options: CliOptions): Promise<number> {
   const apiKey = options.apiKey ?? (await promptForKey());
   // Fetch the catalogs once for the whole run and reuse them for every agent.
@@ -750,12 +800,24 @@ async function runSetupAll(options: CliOptions): Promise<number> {
     warnedWarnings.add(message);
     process.stderr.write(message);
   };
+  if (options.dryRun) process.stdout.write('Dry run: no files will be written.\n');
+
   const outcomes: SetupAllOutcome[] = [];
+  const entries: Array<{ tool: string; destinationFiles: string[] }> = [];
+  const changedByTool = new Map<string, boolean>();
+
   for (const tool of tools) {
     const fileBased = tool.configType !== 'guide';
     try {
       const result = await applySetup(tool.command, options, apiKey, warnOnce, rosters);
-      printSetupResult(result, options.dryRun);
+      entries.push({ tool: tool.id, destinationFiles: result.files.map(file => file.path) });
+      changedByTool.set(tool.id, result.files.some(file => file.changed));
+      printSetupResult(
+        result,
+        options.dryRun,
+        options.dryRun ? tool.id : undefined,
+        options.dryRun ? apiKey : undefined,
+      );
       if (fileBased && tool.id === 'claude') process.stderr.write(CLAUDE_ROUTING_NOTE);
       outcomes.push({
         tool: tool.id,
@@ -764,6 +826,8 @@ async function runSetupAll(options: CliOptions): Promise<number> {
         notes: [],
       });
     } catch (error) {
+      entries.push({ tool: tool.id, destinationFiles: [] });
+      changedByTool.set(tool.id, false);
       outcomes.push({
         tool: tool.id,
         // Guide-only agents never write configuration, so even an error while
@@ -774,10 +838,28 @@ async function runSetupAll(options: CliOptions): Promise<number> {
       });
     }
   }
+
+  for (const warning of duplicateDestinationWarnings(entries)) {
+    process.stderr.write(`Warning: ${warning}\n`);
+  }
+
   for (const outcome of outcomes) {
+    const wouldUpdate = changedByTool.get(outcome.tool) === true;
+    const label = outcome.status === 'MANUAL'
+      ? 'MANUAL'
+      : outcome.status === 'FAIL'
+        ? 'FAIL'
+        : options.dryRun
+          ? (wouldUpdate ? 'WOULD UPDATE (dry-run)' : 'UNCHANGED (dry-run)')
+          : 'OK';
+    const notes = outcome.notes.map(note => redactSecret(note, options.dryRun ? apiKey : undefined));
     process.stdout.write(
-      `${outcome.tool}: ${outcome.status}${outcome.notes.length ? ` (${outcome.notes.join('; ')})` : ''}\n`,
+      `${outcome.tool}: ${label}${notes.length ? ` (${notes.join('; ')})` : ''}\n`,
     );
+  }
+
+  if (options.dryRun) {
+    process.stdout.write('(dry run, nothing written)\n');
   }
   // Only a failed file-based agent makes the command exit nonzero. MANUAL
   // entries were not configured, but they are informational and do not fail
