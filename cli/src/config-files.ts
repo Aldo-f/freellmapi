@@ -183,8 +183,42 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function redactCredentialAssignments(text: string): string {
+  const sensitiveName = /[\w.-]*(?:api[-_]?key|auth[-_]?token|access[-_]?token|token|secret|password)[\w.-]*/i;
+  const quoted = new RegExp(
+    `((?:["']?)${sensitiveName.source}(?:["']?)\\s*[:=]\\s*)(["'])([^"'\\\\]*(?:\\\\.[^"'\\\\]*)*)(\\2)`,
+    'gi',
+  );
+  const unquoted = new RegExp(
+    `((?:["']?)${sensitiveName.source}(?:["']?)\\s*[:=]\\s*)([^\\s"'#,\\}\\]\\n\\r]+)`,
+    'gi',
+  );
+
+  let out = text;
+  // Provider auth field: "key": "..." (name "key" alone is not matched above).
+  out = out.replace(/("key"\s*:\s*")((?:[^"\\]|\\.)*)(")/gi, '$1<redacted>$3');
+  out = out.replace(/('key'\s*:\s*')((?:[^'\\]|\\.)*)(')/gi, "$1<redacted>$3");
+
+  out = out.replace(quoted, (match, prefix, quote, value) => {
+    if (value === '<redacted>' || value.startsWith('$')) return match;
+    return `${prefix}${quote}<redacted>${quote}`;
+  });
+  out = out.replace(unquoted, (match, prefix, value) => {
+    if (value === '<redacted>' || value.startsWith('$')) return match;
+    return `${prefix}<redacted>`;
+  });
+
+  // Bearer tokens, but preserve variable references like $OPENAI_API_KEY.
+  out = out.replace(/\b(Bearer\s+)(?!\$)([^\s"']+)/g, (match, prefix, value) => {
+    if (value === '<redacted>') return match;
+    return `${prefix}<redacted>`;
+  });
+  return out;
+}
+
 export function redactSecret(text: string, secret: string | undefined): string {
-  return secret ? text.split(secret).join('<redacted>') : text;
+  if (!secret) return text;
+  return redactCredentialAssignments(text.split(secret).join('<redacted>'));
 }
 
 function continueEntryName(generated: string): string {

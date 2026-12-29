@@ -318,6 +318,30 @@ describe('setup-all', () => {
     expect(listRegularFiles(home)).toEqual([]);
   });
 
+  it('dry-run redacts a previously configured old key from diff output and writes nothing', async () => {
+    const oldKey = 'old-dummy-key-123';
+    const oldProviderKey = 'old-dummy-provider-key-456';
+    const settings = path.join(home, '.claude', 'settings.json');
+    fs.mkdirSync(path.dirname(settings), { recursive: true });
+    const seeded = JSON.stringify({
+      env: { ANTHROPIC_AUTH_TOKEN: oldKey },
+      openAiApiKey: oldProviderKey,
+      unrelatedSetting: true,
+    }, null, 2) + '\n';
+    fs.writeFileSync(settings, seeded);
+
+    const code = await main(['setup-all', '--dry-run', '--url', 'http://127.0.0.1:3999', '--api-key', KEY]);
+    expect(code).toBe(0);
+
+    const combined = output + errorOutput;
+    expect(combined).not.toContain(KEY);
+    expect(combined).not.toContain(oldKey);
+    expect(combined).not.toContain(oldProviderKey);
+    expect(combined).toContain('<redacted>');
+    expect(fs.readFileSync(settings, 'utf8')).toBe(seeded);
+    expect(listRegularFiles(home)).toEqual(['.claude/settings.json']);
+  });
+
   it('labels dry-run summary as dry-run and keeps MANUAL guides', async () => {
     const code = await main(['setup-all', '--dry-run', '--url', 'http://127.0.0.1:3999', '--api-key', KEY]);
     expect(code).toBe(0);
