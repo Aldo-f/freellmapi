@@ -137,7 +137,7 @@ describe('setup-all', () => {
       .toEqual(['dyad', 'cursor', 'generic']);
   });
 
-  it('configures every file-based agent with one catalog fetch, marks guides MANUAL and emits the Claude routing note', async () => {
+  it('configures every file-based agent with two catalog HTTP requests, marks guides MANUAL and emits the Claude routing note', async () => {
     const url = 'http://127.0.0.1:3999';
     expect(await main(['setup-all', '--url', url, '--api-key', KEY])).toBe(0);
     expect(fetchCalls).toEqual([
@@ -222,6 +222,21 @@ describe('setup-all', () => {
     expect(fs.existsSync(path.join(home, '.codex', 'config.toml'))).toBe(true);
     expect(fs.existsSync(path.join(home, '.continue', 'config.yaml'))).toBe(true);
   });
+
+  it('emits --model warnings once, not once per agent, when the unfiltered catalog degrades', async () => {
+    // First fetch (available-only) succeeds; second fetch (unfiltered full catalog)
+    // fails so the run degrades and every agent would warn identically.
+    const failingFull = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('?available=true')) {
+        return new Response(JSON.stringify({ data: MODELS }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      throw new Error('boom');
+    });
+    vi.stubGlobal('fetch', failingFull);
+    await main(['setup-all', '--url', 'http://127.0.0.1:3999', '--api-key', KEY, '--model', 'fast-coder']);
+    expect((errorOutput.match(/could not fetch the unfiltered model catalog/g) ?? []).length).toBe(1);
+  });
 });
 
 function runCommand(
@@ -245,7 +260,7 @@ function runCommand(
 }
 
 describe('setup-all via built CLI', () => {
-  it('runs the built CLI through the package bin and configures every file-based agent', async () => {
+  it('runs the built CLI directly (dist/index.js) and configures every file-based agent', async () => {
     const requests: string[] = [];
     const server = http.createServer((req, res) => {
       requests.push(req.url ?? '');

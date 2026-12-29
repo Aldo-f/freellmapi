@@ -45,7 +45,7 @@ Every generator (`cli/src/tools.ts`) fetches the live catalog, resolves `--model
 | `setup-dyad` | guide only | OpenAI Chat | Prints the Dyad custom provider values (no file) |
 | `setup-cursor` | guide only | OpenAI Chat | Manual `Cursor Settings → Models → Add Model` (no file) |
 | `setup-generic` | guide only | OpenAI Chat | Any OpenAI-compatible client |
-| `setup-all` | all file-based targets above | — | Configures every file-based agent with one catalog fetch and prints per-agent `OK`/`FAIL`/`MANUAL` status. Guide-only agents are labelled `MANUAL` and never reported as configured; only a failed file-based setup makes it exit 1. |
+| `setup-all` | all file-based targets above | — | Configures every file-based agent with a catalog fetch and prints per-agent `OK`/`FAIL`/`MANUAL` status. Guide-only agents are labelled `MANUAL` and never reported as configured; only a failed file-based setup makes the command exit nonzero (other errors such as a missing gateway or an unsupported Node runtime exit with `process.exitCode = 1` and write to stderr). |
 
 ## Zero-persistence launchers
 

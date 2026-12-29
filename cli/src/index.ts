@@ -741,11 +741,20 @@ async function runSetupAll(options: CliOptions): Promise<number> {
   // Fetching inside the per-agent loop serialized a 10s timeout per agent when
   // the gateway was down.
   const rosters = await catalogs(options.url, apiKey);
+  // --model warnings are identical for every agent; report each distinct
+  // warning once instead of once per agent via resolvePinnedModel's default
+  // stderr callback.
+  const warnedWarnings = new Set<string>();
+  const warnOnce = (message: string): void => {
+    if (warnedWarnings.has(message)) return;
+    warnedWarnings.add(message);
+    process.stderr.write(message);
+  };
   const outcomes: SetupAllOutcome[] = [];
   for (const tool of tools) {
     const fileBased = tool.configType !== 'guide';
     try {
-      const result = await applySetup(tool.command, options, apiKey, undefined, rosters);
+      const result = await applySetup(tool.command, options, apiKey, warnOnce, rosters);
       printSetupResult(result, options.dryRun);
       if (fileBased && tool.id === 'claude') process.stderr.write(CLAUDE_ROUTING_NOTE);
       outcomes.push({
