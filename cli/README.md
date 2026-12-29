@@ -52,7 +52,7 @@ Then say "Set up FreeLLMAPI for me". Your keys never go into the chat.
 | `setup-dyad` | Dyad (prints the custom provider values) |
 | `setup-cursor` | Cursor |
 | `setup-generic` | Any OpenAI-compatible client |
-| `setup-all` | Configure every file-based agent in one run (reports guide-only agents as `MANUAL`) |
+| `setup-all` | Configure every file-based agent in one run (guide-only agents reported as `MANUAL`); `--dry-run` groups planned changes per agent, redacts the API key, and writes nothing |
 | `launch` | Run Claude Code with credentials injected into the child process |
 | `launch-codex` | Run Codex the same way |
 | `mcp` | The setup MCP server, started by your agent |
